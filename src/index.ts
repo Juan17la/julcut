@@ -2,9 +2,7 @@ import express from "express"
 import type { Request, Response, NextFunction } from "express";
 import { randomBytes } from "crypto";
 
-// ------------------------------------------------------------
-// Configuración
-// ------------------------------------------------------------
+
 const app = express();
 const PORT = process.env.PORT ? Number(process.env.PORT) : 3000;
 const BASE_URL = process.env.BASE_URL ?? `http://localhost:${PORT}`;
@@ -12,10 +10,6 @@ const CODE_LENGTH = 6;
 
 app.use(express.json());
 
-// ------------------------------------------------------------
-// "Base de datos" en memoria
-// Cambiar por Redis / Postgres / Mongo en producción
-// ------------------------------------------------------------
 interface LinkRecord {
   code: string;
   originalUrl: string;
@@ -25,9 +19,6 @@ interface LinkRecord {
 
 const links = new Map<string, LinkRecord>();
 
-// ------------------------------------------------------------
-// Helpers
-// ------------------------------------------------------------
 function generateCode(length = CODE_LENGTH): string {
   // Base62 aleatorio a partir de bytes aleatorios
   const chars =
@@ -49,11 +40,6 @@ function isValidUrl(value: string): boolean {
   }
 }
 
-// ------------------------------------------------------------
-// Rutas
-// ------------------------------------------------------------
-
-// Crear un link corto
 app.post("/api/shorten", (req: Request, res: Response) => {
   const { url, customCode } = req.body ?? {};
 
@@ -94,7 +80,6 @@ app.post("/api/shorten", (req: Request, res: Response) => {
   });
 });
 
-// Obtener info de un link (sin redirigir)
 app.get("/api/links/:code", (req: Request, res: Response) => {
   const record = links.get(req.params.code);
   if (!record) {
@@ -103,12 +88,10 @@ app.get("/api/links/:code", (req: Request, res: Response) => {
   return res.json(record);
 });
 
-// Listar todos los links (útil para debug/admin)
 app.get("/api/links", (_req: Request, res: Response) => {
   return res.json(Array.from(links.values()));
 });
 
-// Eliminar un link
 app.delete("/api/links/:code", (req: Request, res: Response) => {
   const deleted = links.delete(req.params.code);
   if (!deleted) {
@@ -117,7 +100,6 @@ app.delete("/api/links/:code", (req: Request, res: Response) => {
   return res.status(204).send();
 });
 
-// Redirección: debe ir de última para no chocar con /api/*
 app.get("/:code", (req: Request, res: Response) => {
   const record = links.get(req.params.code);
   if (!record) {
@@ -127,7 +109,6 @@ app.get("/:code", (req: Request, res: Response) => {
   return res.redirect(302, record.originalUrl);
 });
 
-// Manejo de errores genérico
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   console.error(err);
   res.status(500).json({ error: "Error interno del servidor" });

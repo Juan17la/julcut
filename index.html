@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Link Shortener</title>
+
+<style>
+html, body {
+    background: #1b1b1b;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    font-family: system-ui;
+}
+
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+article {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 30%;
+    height: 60%;
+}
+
+h1, h3 {
+    text-align: center;
+    color: rgb(131, 83, 175);
+    margin: 0;
+}
+
+h3 {
+    margin-bottom: 1rem;
+}
+
+p {
+    color: #ab82ad6f;
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1rem;
+}
+
+.input-text {
+    width: 100%;
+    height: 2rem;
+    border-radius: 10px;
+    background: #393636;
+    border: 1px solid rgb(131, 83, 175);
+    color: white;
+    padding: 0 10px;
+}
+
+.input-submit {
+    width: 30%;
+    border-radius: 10px;
+    background: #393636;
+    border: 1px solid rgb(131, 83, 175);
+    color: rgb(240, 188, 116);
+    cursor: pointer;
+}
+
+.modal-answer {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+    border-radius: 10px;
+    background: #393636;
+    border: 1px solid rgb(131, 83, 175);
+}
+
+a {
+    color: rgb(240, 188, 116);
+    text-align: center;
+    word-break: break-all;
+}
+
+/* responsive */
+@media (max-width: 900px) {
+    article {
+        width: 60%;
+        height: auto;
+    }
+}
+
+@media (max-width: 500px) {
+    article {
+        width: 90%;
+    }
+
+    form {
+        flex-direction: column;
+    }
+
+    .input-submit {
+        width: 100%;
+        height: 2.5rem;
+    }
+}
+</style>
+
+</head>
+
+<body>
+<article>
+    <h1>Basic Link Shortener</h1>
+    <p>Shorten your URL instantly</p>
+
+```
+<form>
+    <input class="input-text" type="text" placeholder="https://example.com">
+    <input class="input-submit" type="submit" value="Shorten">
+</form>
+
+<div class="modal-answer">
+    <h3>Your shortened URL</h3>
+    <a href="#" target="_blank">Waiting...</a>
+</div>
+```
+
+</article>
+
+<script>
+const form = document.querySelector("form");
+const input = document.querySelector(".input-text");
+const resultLink = document.querySelector(".modal-answer a");
+
+form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const url = input.value.trim();
+    if (!url) return;
+
+    try {
+        const res = await fetch(" http://localhost:3000/api/shorten", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ url })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+            resultLink.href = data.shortUrl;
+            resultLink.textContent = data.shortUrl;
+        } else {
+            resultLink.textContent = data.error || "Error";
+        }
+    } catch {
+        resultLink.textContent = "Server error";
+    }
+});
+</script>
+
+</body>
+</html>
